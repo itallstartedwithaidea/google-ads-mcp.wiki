@@ -1,13 +1,13 @@
 # Tool Reference
 
-All 23+ tools available via MCP. Tools are organized into four categories.
+All 29 tools available via MCP. Tools are organized into four categories.
 
 ## Read Tools (`ads_mcp/tools/core.py`)
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
 | `list_accessible_customers` | — | Fast list of directly accessible account IDs |
-| `list_accounts` | — | Full account tree including MCC sub-accounts |
+| `list_accounts` | — | Full account tree including MCC sub-accounts. Closed or suspended accounts are listed with an `error` note |
 | `execute_gaql` | `query`, `customer_id` | Run any GAQL query directly |
 | `get_campaign_performance` | `customer_id`, `days` (default 30) | Campaign metrics: clicks, impressions, cost, conversions |
 | `get_keyword_performance` | `customer_id`, `days` (default 30) | Keyword metrics with quality score |
@@ -20,8 +20,8 @@ All 23+ tools available via MCP. Tools are organized into four categories.
 
 | Tool | Parameters | Description |
 |------|-----------|-------------|
-| `get_auction_insights` | `customer_id`, `days` (default 30) | Competitor impression share and overlap rate |
-| `get_change_history` | `customer_id`, `days` (default 30) | Full audit trail of account changes |
+| `get_auction_insights` | `customer_id`, `days` (default 30) | Competitor impression share and overlap rate. Google must approve your developer token for auction insights |
+| `get_change_history` | `customer_id`, `days` (default 7, up to 30) | Full audit trail of account changes |
 | `get_device_performance` | `customer_id`, `days` (default 30) | Mobile / desktop / tablet split |
 | `get_geo_performance` | `customer_id`, `days` (default 30) | Performance by geographic location |
 | `get_recommendations` | `customer_id` | Google's optimization recommendations |
@@ -41,9 +41,9 @@ All 23+ tools available via MCP. Tools are organized into four categories.
 | `add_keywords` | `customer_id`, `ad_group_id`, `keywords`, `confirm` | Add keywords to ad group |
 | `add_negative_keywords` | `customer_id`, `campaign_id`, `keywords`, `match_type`, `confirm` | Add campaign-level negatives |
 | `remove_negative_keyword` | `customer_id`, `resource_name`, `confirm` | Remove a specific negative keyword |
-| `create_campaign` | `customer_id`, `name`, `daily_budget_dollars`, `bidding_strategy`, ..., `confirm` | Create new campaign (PAUSED by default) |
-| `switch_bidding_strategy` | `customer_id`, `campaign_id`, `strategy`, `confirm` | Change bidding strategy |
-| `generic_mutate` | `customer_id`, `operations`, `confirm` | Raw mutate for advanced operations |
+| `create_campaign` | `customer_id`, `name`, `campaign_type`, `daily_budget_dollars`, `bidding_strategy`, ..., `confirm` | Create new campaign (PAUSED by default) |
+| `switch_bidding_strategy` | `customer_id`, `campaign_id`, `new_strategy`, `confirm` | Change bidding strategy |
+| `generic_mutate` | `customer_id`, `resource_type`, `operation_type`, `resource_data`, `confirm` | Raw mutate for advanced operations |
 
 ## Doc Tools (`ads_mcp/tools/docs.py`)
 
@@ -55,5 +55,6 @@ All 23+ tools available via MCP. Tools are organized into four categories.
 ## Notes
 
 - **Micros**: All cost fields from the API are in micros (÷ 1,000,000 = dollars). Tools automatically convert and include both `.cost_micros` and `.cost` in responses.
-- **Account resolution**: Tools accept either `customer_id` (digits) or `account_name` (fuzzy match against descriptive names under the MCC).
+- **Accounts**: Tools take `customer_id`, with or without dashes. Use `list_accounts` to find it.
+- **Dates**: `days` can be any number and ends yesterday. Change history covers today and the 29 days before it.
 - **GAQL tips**: Use full field paths like `ad_group_criterion.keyword.text`, not `keyword.text`. Use `LIKE '%term%'` not `CONTAINS`.
